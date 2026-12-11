@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartCleaning — Professional Klining Xizmati</title>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #070d19; --card: #101827; --input: #1e293b;
+            --accent: #1fb6aa; --text: #ffffff; --muted: #94a3b8; --border: #1e293b;
+        }
+        * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', sans-serif; margin: 0; padding: 0; scroll-behavior: smooth; }
+        body { background: var(--bg); color: var(--text); overflow-x: hidden; }
+
+        /* NAVBAR */
+        header {
+            position: fixed; top: 0; left: 0; right: 0; z-index: 1000;
+            background: rgba(7, 13, 25, 0.88); backdrop-filter: blur(12px);
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            padding: 14px 24px; display: flex; justify-content: space-between; align-items: center;
+        }
+        .brand { font-size: 20px; font-weight: 800; letter-spacing: 0.5px; }
+        .brand span { color: var(--accent); }
+        .nav-links { display: flex; gap: 22px; }
+        .nav-links a { color: #cbd5e1; text-decoration: none; font-size: 14px; font-weight: 600; }
+        .nav-links a:hover { color: var(--accent); }
+        .nav-actions { display: flex; align-items: center; gap: 8px; }
+        .lang-btn { background: #1e293b; border: 1px solid #334155; color: #94a3b8; padding: 5px 9px; border-radius: 6px; font-size: 12px; font-weight: 700; cursor: pointer; }
+        .lang-btn.active { background: var(--accent); color: #041311; border-color: var(--accent); }
+        .btn-nav { background: #1e293b; color: white; border: 1px solid #334155; padding: 7px 14px; border-radius: 8px; font-size: 13px; font-weight: 700; cursor: pointer; text-decoration: none; }
+
+        /* HERO */
+        .hero-section {
+            position: relative; min-height: 88vh; background: url('4.jpg') center/cover no-repeat;
+            display: flex; align-items: center; padding: 120px 24px 60px;
+        }
+        .hero-section::before {
+            content: ""; position: absolute; inset: 0;
+            background: linear-gradient(180deg, rgba(6,24,52,0.72), rgba(7,13,25,0.96));
+        }
+        .hero-content { position: relative; z-index: 10; max-width: 1240px; width: 100%; margin: 0 auto; }
+        .hero-badge { display: inline-block; background: rgba(31,182,170,0.16); color: var(--accent); padding: 6px 14px; border-radius: 99px; font-size: 13px; font-weight: 700; margin-bottom: 16px; }
+        .hero-content h1 { font-size: 46px; font-weight: 800; max-width: 780px; line-height: 1.18; margin-bottom: 18px; }
+        .hero-content p { color: #cbd5e1; font-size: 16px; max-width: 640px; line-height: 1.6; margin-bottom: 28px; }
+        .btn-hero { display: inline-block; background: var(--accent); color: #041311; padding: 15px 30px; border-radius: 12px; font-weight: 800; font-size: 15px; text-decoration: none; }
+
+        /* MARQUEE CAROUSEL */
+        .marquee-section { padding: 70px 0 30px; overflow: hidden; }
+        .sec-wrap { max-width: 1240px; margin: 0 auto 32px; padding: 0 24px; }
+        .sec-wrap h2 { font-size: 34px; font-weight: 800; margin-bottom: 8px; }
+        .sec-wrap p { color: var(--muted); font-size: 15px; }
+        .marquee-track { display: flex; gap: 20px; width: max-content; animation: scrollLeft 32s linear infinite; }
+        .marquee-track:hover { animation-play-state: paused; }
+        @keyframes scrollLeft { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
+        .slide-card {
+            width: 280px; height: 340px; border-radius: 20px; background-size: cover; background-position: center;
+            position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: flex-end;
+            padding: 22px; cursor: pointer; border: 1px solid #1e293b; flex-shrink: 0;
+        }
+        .slide-card::after { content: ""; position: absolute; inset: 0; background: linear-gradient(180deg, transparent 45%, rgba(4,15,35,0.95) 100%); }
+        .slide-card h4, .slide-card span { position: relative; z-index: 5; }
+        .slide-card h4 { font-size: 18px; margin-bottom: 4px; }
+        .slide-card span { color: var(--accent); font-size: 13px; font-weight: 700; }
+
+        /* CLIENTS 01 02 03 */
+        .clients-grid { max-width: 1240px; margin: 40px auto; padding: 0 24px; display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 22px; }
+        .client-card { background: var(--card); border: 1px solid var(--border); padding: 28px; border-radius: 20px; }
+        .client-num { font-size: 36px; font-weight: 800; color: rgba(31,182,170,0.3); margin-bottom: 10px; }
+
+        /* BOOKING */
+        .booking-section { max-width: 1240px; margin: 60px auto; padding: 0 24px; }
+        .booking-grid { background: var(--card); border: 1px solid var(--border); border-radius: 24px; padding: 34px; display: grid; grid-template-columns: 1.1fr 1fr; gap: 32px; }
+        input, select { width: 100%; padding: 13px 15px; border-radius: 10px; background: var(--input); border: 1px solid #334155; color: white; margin-bottom: 14px; outline: none; font-size: 14px; }
+        .btn-submit { width: 100%; padding: 15px; border: none; border-radius: 12px; background: var(--accent); color: #041311; font-weight: 800; font-size: 15px; cursor: pointer; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 11px 8px; text-align: left; border-bottom: 1px solid var(--border); font-size: 13px; }
+        th { color: var(--muted); font-size: 11px; text-transform: uppercase; }
+
+        /* MODAL */
+        .modal-bg { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 2000; align-items: center; justify-content: center; }
+        .modal-box { background: var(--card); border: 1px solid #334155; padding: 30px; border-radius: 20px; width: 370px; }
+
+        @media (max-width: 900px) { .booking-grid { grid-template-columns: 1fr; } .nav-links { display: none; } .hero-content h1 { font-size: 32px; } }
+    </style>
+</head>
+<body>
+
+<header>
+    <div class="brand">SMART<span>CLEANING</span></div>
+    <nav class="nav-links">
+        <a href="#services" data-i18n="nav_s">Xizmatlar</a>
+        <a href="#clients" data-i18n="nav_c">Mijozlar</a>
+        <a href="#booking" data-i18n="nav_b">Buyurtma berish</a>
+    </nav>
+    <div class="nav-actions">
+        <button class="lang-btn active" onclick="setLang('uz', this)">UZ</button>
+        <button class="lang-btn" onclick="setLang('ru', this)">RU</button>
+        <button class="lang-btn" onclick="setLang('en', this)">EN</button>
+        <button class="btn-nav" id="user_profile_btn" onclick="document.getElementById('authModal').style.display='flex'" data-i18n="btn_login">🔑 Kirish</button>
+        <a href="admin.html" class="btn-nav" data-i18n="btn_admin">🛡️ Xodimlar</a>
+    </div>
+</header>
+
+<section class="hero-section">
+    <div class="hero-content">
+        <span class="hero-badge" data-i18n="h_loc">Toshkent va barcha tumanlar 24/7</span>
+        <h1 data-i18n="h_title">Har qanday ko'lamdagi uylar va ofislar uchun professional tozalash</h1>
+        <p data-i18n="h_sub">200 dan ortiq malakali klinerlar, zamonaviy uskunalar, uch bosqichli sifat nazorati va onlayn narx kalkulyatori.</p>
+        <a href="#booking" class="btn-hero" data-i18n="h_cta">Onlayn buyurtma berish →</a>
+    </div>
+</section>
+<section id="services" class="marquee-section">
+    <div class="sec-wrap">
+        <h2 data-i18n="m_title">Nima uchun SmartCleaning?</h2>
+        <p data-i18n="m_sub">Har qanday murakkablikdagi vazifalarga bardosh beradigan tajribali jamoa. Kartochkani bosing va narxni hisoblang.</p>
+    </div>
+    <div class="marquee-track">
+        <div class="slide-card" style="background-image:url('1.jpg');" onclick="tanlaXizmat(1)"><h4>Ofis binolarini tozalash</h4><span>15 000 UZS / m²</span></div>
+        <div class="slide-card" style="background-image:url('2.jpg');" onclick="tanlaXizmat(2)"><h4>Fasad va quyosh panellari</h4><span>25 000 UZS / m²</span></div>
+        <div class="slide-card" style="background-image:url('3.jpg');" onclick="tanlaXizmat(3)"><h4>Mebelni chuqur tozalash</h4><span>60 000 UZS / dona</span></div>
+        <div class="slide-card" style="background-image:url('4.jpg');" onclick="tanlaXizmat(4)"><h4>Jamoaviy kompleks klining</h4><span>20 000 UZS / m²</span></div>
+        <div class="slide-card" style="background-image:url('5.jpg');" onclick="tanlaXizmat(5)"><h4>Oshxona va xonadon kliningi</h4><span>18 000 UZS / m²</span></div>
+        <div class="slide-card" style="background-image:url('6.jpg');" onclick="tanlaXizmat(6)"><h4>Yumshoq mebel kimyoviy yuvish</h4><span>80 000 UZS / dona</span></div>
+        <div class="slide-card" style="background-image:url('7.jpg');" onclick="tanlaXizmat(7)"><h4>Ta'mirdan keyingi tozalash</h4><span>28 000 UZS / m²</span></div>
+        <div class="slide-card" style="background-image:url('8.jpg');" onclick="tanlaXizmat(8)"><h4>Parda va jalyuzi yuvish</h4><span>50 000 UZS / dona</span></div>
+        <div class="slide-card" style="background-image:url('1.jpg');" onclick="tanlaXizmat(1)"><h4>Ofis binolarini tozalash</h4><span>15 000 UZS / m²</span></div>
+        <div class="slide-card" style="background-image:url('2.jpg');" onclick="tanlaXizmat(2)"><h4>Fasad va quyosh panellari</h4><span>25 000 UZS / m²</span></div>
+        <div class="slide-card" style="background-image:url('3.jpg');" onclick="tanlaXizmat(3)"><h4>Mebelni chuqur tozalash</h4><span>60 000 UZS / dona</span></div>
+        <div class="slide-card" style="background-image:url('4.jpg');" onclick="tanlaXizmat(4)"><h4>Jamoaviy kompleks klining</h4><span>20 000 UZS / m²</span></div>
+        <div class="slide-card" style="background-image:url('5.jpg');" onclick="tanlaXizmat(5)"><h4>Oshxona va xonadon kliningi</h4><span>18 000 UZS / m²</span></div>
+        <div class="slide-card" style="background-image:url('6.jpg');" onclick="tanlaXizmat(6)"><h4>Yumshoq mebel kimyoviy yuvish</h4><span>80 000 UZS / dona</span></div>
+        <div class="slide-card" style="background-image:url('7.jpg');" onclick="tanlaXizmat(7)"><h4>Ta'mirdan keyingi tozalash</h4><span>28 000 UZS / m²</span></div>
+        <div class="slide-card" style="background-image:url('8.jpg');" onclick="tanlaXizmat(8)"><h4>Parda va jalyuzi yuvish</h4><span>50 000 UZS / dona</span></div>
+    </div>
+</section>
+
+<section id="clients" style="padding:40px 0;">
+    <div class="sec-wrap">
+        <h2 data-i18n="c_title">Bizning mijozlar</h2>
+        <p data-i18n="c_sub">Biz biznes, davlat idoralari va xususiy mijozlar bilan ishlaymiz.</p>
+    </div>
+    <div class="clients-grid">
+        <div class="client-card"><div class="client-num">01</div><h3>Biznes va tijorat ko'chmas mulki</h3><p style="color:var(--muted); font-size:14px; margin-top:8px;">Ofislar, biznes markazlar va restoranlar uchun doimiy jamoa va shaxsiy menejer.</p></div>
+        <div class="client-card"><div class="client-num">02</div><h3>Davlat idoralari va tashkilotlar</h3><p style="color:var(--muted); font-size:14px; margin-top:8px;">Kasalxonalar, maktablar va universitetlar uchun yuqori sanitariya-gigiyena talablari asosida.</p></div>
+        <div class="client-card"><div class="client-num">03</div><h3>Xususiy mijozlar</h3><p style="color:var(--muted); font-size:14px; margin-top:8px;">Premium kottejlar va xonadonlarni chuqur tozalash va yumshoq mebellarni kimyoviy yuvish.</p></div>
+    </div>
+</section>
+
+<!-- OLDIN VA KEYIN SLAYDERLAR (FAQAT BITTA) -->
+<section style="max-width:1240px; margin:50px auto; padding:0 24px;">
+    <div style="text-align:center; margin-bottom:28px;">
+        <h2 style="font-size:32px; font-weight:800;">Natijani o'z ko'zingiz bilan ko'ring</h2>
+        <p style="color:#94a3b8; font-size:14px; margin-top:6px;">Chiziqni chapga yoki o'ngga surib, tozalashdan oldingi va keyingi holatni solishtiring</p>
+    </div>
+    <div id="ba_grid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(360px, 1fr)); gap:24px;"></div>
+</section>
+
+<!-- YANGILIKLAR VA AKSIYALAR (TEPADA VA IXCHAM O'LCHAMDA) -->
+<section id="news_section" style="display:none; max-width:1240px; margin:45px auto 10px; padding:0 24px;">
+    <h2 style="font-size:28px; font-weight:800; margin-bottom:20px;">Yangiliklar va Maxsus aksiyalar</h2>
+    <div id="news_grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(300px, 360px)); gap:22px;"></div>
+</section>
+<section id="booking" class="booking-section">
+    <div class="booking-grid">
+        <div>
+            <h3 style="color:var(--accent); font-size:22px; margin-bottom:18px;" data-i18n="b_title">Onlayn buyurtma va kalkulyator</h3>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px;">
+                <input type="text" id="m_ism" placeholder="Ismingiz">
+                <input type="text" id="m_familiya" placeholder="Familiyangiz">
+                <input type="text" id="m_tel" value="+998" maxlength="13">
+                <input type="datetime-local" id="m_vaqt">
+                <select id="m_xizmat" onchange="hisobla()">
+                    <option value="1" data-tarif="15000">1. Ofis binolarini tozalash — 15 000 UZS/m²</option>
+                    <option value="2" data-tarif="25000">2. Fasad va quyosh panellari — 25 000 UZS/m²</option>
+                    <option value="3" data-tarif="60000">3. Mebelni chuqur tozalash — 60 000 UZS/dona</option>
+                    <option value="4" data-tarif="20000">4. Jamoaviy kompleks klining — 20 000 UZS/m²</option>
+                    <option value="5" data-tarif="18000">5. Oshxona va xonadon — 18 000 UZS/m²</option>
+                    <option value="6" data-tarif="80000">6. Yumshoq mebel yuvish — 80 000 UZS/dona</option>
+                    <option value="7" data-tarif="28000">7. Ta'mirdan keyingi — 28 000 UZS/m²</option>
+                    <option value="8" data-tarif="50000">8. Parda va jalyuzi — 50 000 UZS/dona</option>
+                </select>
+                <input type="number" id="m_maydon" value="50" min="1" oninput="hisobla()" placeholder="Maydon (m²)">
+            </div>
+            <select id="m_kliner">
+                <option value="1">Malika Karimova (⭐ 4.9)</option>
+                <option value="2">Aziza Rustamova (⭐ 4.8)</option>
+                <option value="3">Dilnoza Sobirova (⭐ 4.7)</option>
+            </select>
+            <div style="display:flex; gap:10px; margin-bottom:14px;">
+                <input type="text" id="m_manzil" placeholder="Manzil (Toshkent sh., Chilonzor...)" style="margin-bottom:0;">
+                <button type="button" onclick="lokatsiyaOlish()" style="background:#1e293b; border:1px solid #1fb6aa; color:#1fb6aa; padding:0 16px; border-radius:10px; font-weight:700; font-size:13px; cursor:pointer; white-space:nowrap;">📍 Lokatsiya</button>
+            </div>
+            <input type="hidden" id="m_gps" value="">
+            <div style="font-size:18px; font-weight:700; color:var(--accent); margin-bottom:14px;">Jami summa: <span id="jami_narx">750 000</span> UZS</div>
+            <button type="button" class="btn-submit" onclick="buyurtmaBerish()" data-i18n="btn_send">BUYURTMANI TASDIQLASH →</button>
+        </div>
+
+        <div>
+            <h3 style="color:var(--accent); font-size:20px; margin-bottom:15px;" data-i18n="my_orders">Mening buyurtmalarim</h3>
+            <table>
+                <thead><tr><th>ID</th><th>Manzil / Vaqt</th><th>Narx</th><th>Holat</th><th></th></tr></thead>
+                <tbody id="mijoz_buyurtmalar"></tbody>
+            </table>
+        </div>
+    </div>
+</section>
+
+<footer style="background:#040811; border-top:1px solid #1e293b; padding:50px 24px 25px; margin-top:70px;">
+    <div style="max-width:1240px; margin:0 auto; display:grid; grid-template-columns:repeat(auto-fit, minmax(220px, 1fr)); gap:30px; margin-bottom:30px;">
+        <div>
+            <div style="font-size:20px; font-weight:800; margin-bottom:10px;">SMART<span style="color:#1fb6aa;">CLEANING</span></div>
+            <p style="color:#94a3b8; font-size:13px; line-height:1.6;">Toshkent shahrida uylar, ofislar va tijorat binolari uchun professional klining xizmati.</p>
+        </div>
+        <div>
+            <h4 style="color:#1fb6aa; font-size:13px; text-transform:uppercase; margin-bottom:12px;">Manzil va Ish vaqti</h4>
+            <p style="color:#cbd5e1; font-size:13px; margin-bottom:6px;">📍 Toshkent sh., Chilonzor tumani</p>
+            <p style="color:#cbd5e1; font-size:13px; margin-bottom:6px;">🕒 Ish vaqti: 24/7</p>
+            <p style="color:#cbd5e1; font-size:13px;">📞 +998 (90) 123-45-67</p>
+        </div>
+        <div>
+            <h4 style="color:#1fb6aa; font-size:13px; text-transform:uppercase; margin-bottom:12px;">Ijtimoiy tarmoqlar</h4>
+            <a href="https://t.me" target="_blank" style="display:inline-block; background:#101827; border:1px solid #1e293b; color:white; padding:9px 16px; border-radius:10px; font-size:13px; text-decoration:none;">Telegram Bot</a>
+        </div>
+    </div>
+    <div style="max-width:1240px; margin:0 auto; padding-top:20px; border-top:1px solid #101827; color:#64748b; font-size:12px; text-align:center;">
+        © 2026 SmartCleaning Uzbekistan. Barcha huquqlar himoyalangan.
+    </div>
+</footer>
+
+<div id="authModal" class="modal-bg">
+    <div class="modal-box">
+        <div style="display:flex; justify-content:space-between; margin-bottom:16px;">
+            <h3 style="color:var(--accent);">🔐 Tizimga kirish</h3>
+            <span style="cursor:pointer;" onclick="document.getElementById('authModal').style.display='none'">✕</span>
+        </div>
+        <input type="text" id="auth_tel" value="+998" maxlength="13">
+        <button type="button" class="btn-submit" onclick="kodSorash()">SMS-KOD OLISH</button>
+        <div id="test_kod_box" style="display:none; margin-top:12px; padding:10px; background:rgba(31,182,170,0.15); color:var(--accent); border-radius:8px; font-size:13px;"></div>
+        <div id="tasdiq_qism" style="display:none; margin-top:12px;">
+            <input type="text" id="auth_ism" placeholder="Ismingiz">
+            <input type="text" id="auth_kod" placeholder="4 xonali kod">
+            <button type="button" class="btn-submit" onclick="kodTasdiqlash()">TASDIQLASH</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    const API = "";
+
+    const autoDict = {
+        ru: {
+            "Xizmatlar": "Услуги", "Mijozlar": "Клиенты", "Buyurtma berish": "Заказать",
+            "🔑 Kirish": "🔑 Войти", "🛡️ Xodimlar": "🛡️ Персонал",
+            "Toshkent va barcha tumanlar 24/7": "Ташкент и все районы 24/7",
+            "Har qanday ko'lamdagi uylar va ofislar uchun professional tozalash": "Уборка любого масштаба: от домов и офисов до производств",
+            "Onlayn buyurtma berish →": "Оформить онлайн-заказ →",
+            "Nima uchun SmartCleaning?": "Почему SmartCleaning?",
+            "Bizning mijozlar": "Наши клиенты",
+            "Natijani o'z ko'zingiz bilan ko'ring": "Убедитесь в результате сами",
+            "KEYIN ✨": "ПОСЛЕ ✨", "OLDIN": "ДО",
+            "Onlayn buyurtma va kalkulyator": "Онлайн-заказ и калькулятор",
+            "📍 Lokatsiya": "📍 Локация",
+            "BUYURTMANI TASDIQLASH →": "ПОДТВЕРДИТЬ ЗАКАЗ →",
+            "Mening buyurtmalarim": "Мои заказы"
+        },
+        en: {
+            "Xizmatlar": "Services", "Mijozlar": "Clients", "Buyurtma berish": "Book Now",
+            "🔑 Kirish": "🔑 Sign In", "🛡️ Xodimlar": "🛡️ Staff CRM",
+            "Toshkent va barcha tumanlar 24/7": "Tashkent & all districts 24/7",
+            "Har qanday ko'lamdagi uylar va ofislar uchun professional tozalash": "Cleaning of any scale: from homes and offices to facilities",
+            "Onlayn buyurtma berish →": "Book Online Now →",
+            "Nima uchun SmartCleaning?": "Why SmartCleaning?",
+            "Bizning mijozlar": "Our Clients",
+            "Natijani o'z ko'zingiz bilan ko'ring": "See the Result Yourself",
+            "KEYIN ✨": "AFTER ✨", "OLDIN": "BEFORE",
+            "Onlayn buyurtma va kalkulyator": "Online Booking & Calculator",
+            "📍 Lokatsiya": "📍 Location",
+            "BUYURTMANI TASDIQLASH →": "CONFIRM BOOKING →",
+            "Mening buyurtmalarim": "My Bookings"
+        }
+    };
+
+    async function setLang(lang, btn) {
+        document.querySelectorAll('.lang-btn').forEach(b => b.classList.remove('active'));
+        if (btn) btn.classList.add('active');
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, null, false);
+        const nodes = [];
+        let node;
+        while ((node = walker.nextNode())) {
+            const tag = node.parentNode ? node.parentNode.tagName : "";
+            if (tag === "SCRIPT" || tag === "STYLE" || tag === "OPTION") continue;
+            const raw = node.nodeValue.replace(/\s+/g, ' ').trim();
+            if (raw.length > 2 && isNaN(Number(raw))) {
+                if (!node._origUz) node._origUz = raw;
+                nodes.push(node);
+            }
+        }
+        for (const n of nodes) {
+            if (lang === 'uz') {
+                n.nodeValue = n._origUz;
+            } else if (autoDict[lang] && autoDict[lang][n._origUz]) {
+                n.nodeValue = autoDict[lang][n._origUz];
+            } else {
+                try {
+                    const r = await (await fetch(`${API}/tarjima?matn=${encodeURIComponent(n._origUz)}&til=${lang}`)).json();
+                    if (r.natija) n.nodeValue = r.natija;
+                } catch (e) {}
+            }
+        }
+    }
+
+    function surishBA(id, qiymat) {
+        const box = document.getElementById('ba_box_' + id);
+        const before = document.getElementById('ba_before_' + id);
+        const line = document.getElementById('ba_line_' + id);
+        const imgOldin = document.getElementById('ba_img_oldin_' + id);
+        if (box && imgOldin) imgOldin.style.width = box.offsetWidth + 'px';
+        if (before) before.style.width = qiymat + '%';
+        if (line) line.style.left = qiymat + '%';
+    }
+
+    function tanlaXizmat(id) {
+        const sel = document.getElementById('m_xizmat');
+        if (sel) sel.value = id;
+        hisobla();
+        document.getElementById('booking')?.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function hisobla() {
+        const sel = document.getElementById('m_xizmat');
+        const maydonInp = document.getElementById('m_maydon');
+        const jamiEl = document.getElementById('jami_narx');
+        if (!sel || !maydonInp || !jamiEl) return;
+        const tarif = Number(sel.options[sel.selectedIndex]?.dataset.tarif || 15000);
+        const maydon = Number(maydonInp.value || 0);
+        jamiEl.innerText = (tarif * maydon).toLocaleString();
+    }
+    function lokatsiyaOlish(btn) {
+        if (!navigator.geolocation) return alert("⚠️ Brauzer GPS ni qo'llab-quvvatlamaydi.");
+        if (btn) btn.innerText = "⏳...";
+        navigator.geolocation.getCurrentPosition(
+            (pos) => {
+                const lat = pos.coords.latitude.toFixed(6);
+                const lon = pos.coords.longitude.toFixed(6);
+                document.getElementById('m_gps').value = `https://google.com{lat},${lon}`;
+                const manzilInp = document.getElementById('m_manzil');
+                if (manzilInp && !manzilInp.value.trim()) manzilInp.value = `GPS: ${lat}, ${lon}`;
+                if (btn) btn.innerText = "✅ Olindi";
+            },
+            () => {
+                if (btn) btn.innerText = "📍 Lokatsiya";
+                alert("⚠️ Brauzerda lokatsiyaga ruxsat bering!");
+            }
+        );
+    }
+
+    async function yuklaNatijalar() {
+        const grid = document.getElementById('ba_grid');
+        if (!grid) return;
+        let asosiyOldin = "7.jpg";
+        let asosiyKeyin = "5.jpg";
+        try {
+            const soz = await (await fetch(`${API}/sozlamalar`)).json();
+            if (soz.ba_before) asosiyOldin = soz.ba_before;
+            if (soz.ba_after) asosiyKeyin = soz.ba_after;
+        } catch (e) {}
+
+        let natijalar = [
+            
+        ];
+        try {
+            const dbList = await (await fetch(`${API}/natijalar`)).json();
+            if (Array.isArray(dbList) && dbList.length > 0) {
+                dbList.forEach(item => {
+                    natijalar.push({ id: "db_" + item.id, sarlavha: item.sarlavha, oldin: item.oldin, keyin: item.keyin });
+                });
+            }
+        } catch (e) {}
+
+        grid.innerHTML = natijalar.map(n => `
+            <div id="ba_box_${n.id}" style="position:relative; width:100%; height:360px; border-radius:20px; overflow:hidden; border:1px solid #1e293b; background:#0b1220; user-select:none;">
+                <img src="${n.keyin}" style="position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center; display:block;">
+                <span style="position:absolute; top:14px; right:14px; z-index:10; background:#1fb6aa; color:#041311; padding:5px 14px; border-radius:99px; font-size:12px; font-weight:800;">KEYIN ✨</span>
+                <div id="ba_before_${n.id}" style="position:absolute; top:0; left:0; bottom:0; width:50%; overflow:hidden; z-index:5;">
+                    <img id="ba_img_oldin_${n.id}" src="${n.oldin}" style="position:absolute; top:0; left:0; height:100%; object-fit:cover; object-position:center; max-width:none; filter:sepia(0.25) brightness(0.75);">
+                    <span style="position:absolute; top:14px; left:14px; background:rgba(15,23,42,0.85); color:#fff; padding:5px 14px; border-radius:99px; font-size:12px; font-weight:700;">OLDIN</span>
+                </div>
+                <div id="ba_line_${n.id}" style="position:absolute; top:0; bottom:0; left:50%; width:3px; background:#1fb6aa; pointer-events:none; z-index:15;">
+                    <div style="position:absolute; top:50%; left:50%; transform:translate(-50%, -50%); width:40px; height:40px; border-radius:50%; background:#1fb6aa; color:#041311; display:flex; align-items:center; justify-content:center; font-weight:800;">↔</div>
+                </div>
+                <div style="position:absolute; bottom:12px; left:14px; z-index:10; background:rgba(7,13,25,0.8); padding:5px 12px; border-radius:8px; font-size:12px; font-weight:600;">${n.sarlavha}</div>
+                <input type="range" min="0" max="100" value="50" oninput="surishBA('${n.id}', this.value)" style="position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:ew-resize; margin:0; z-index:20;">
+            </div>
+        `).join('');
+
+        const yangilaOlcham = () => natijalar.forEach(n => surishBA(n.id, document.querySelector(`#ba_box_${n.id} input`)?.value || 50));
+        setTimeout(yangilaOlcham, 50);
+        window.addEventListener('resize', yangilaOlcham);
+    }
+
+    async function boshlash() {
+        try {
+            const soz = await (await fetch(`${API}/sozlamalar`)).json();
+            if (soz.hero_loc) document.querySelector('[data-i18n="h_loc"]').innerText = soz.hero_loc;
+            if (soz.hero_title) document.querySelector('[data-i18n="h_title"]').innerText = soz.hero_title;
+            if (soz.hero_sub) document.querySelector('[data-i18n="h_sub"]').innerText = soz.hero_sub;
+            if (soz.hero_img) document.querySelector('.hero-section').style.backgroundImage = `url('${soz.hero_img}')`;
+            const cards = document.querySelectorAll('.slide-card');
+            cards.forEach((card, idx) => {
+                const num = (idx % 8) + 1;
+                if (soz['img' + num]) card.style.backgroundImage = `url('${soz['img' + num]}')`;
+                if (soz['s' + num + '_t']) card.querySelector('h4').innerText = soz['s' + num + '_t'];
+                if (soz['s' + num + '_p']) card.querySelector('span').innerText = soz['s' + num + '_p'];
+            });
+        } catch (e) {}
+
+        try {
+            const news = await (await fetch(`${API}/yangiliklar`)).json();
+            if (news.length > 0) {
+                document.getElementById('news_section').style.display = 'block';
+                document.getElementById('news_grid').innerHTML = news.map(n => `
+                    <div style="background:#101827; border:1px solid #1e293b; border-radius:16px; overflow:hidden;">
+                        <img src="${n.rasm}" style="width:100%; height:170px; object-fit:cover; display:block;">
+                        <div style="padding:16px;">
+                            <small style="color:#1fb6aa; font-weight:700;">${n.sana}</small>
+                            <h4 style="font-size:16px; margin:6px 0;">${n.sarlavha}</h4>
+                            <p style="color:#94a3b8; font-size:13px; line-height:1.5;">${n.matn}</p>
+                        </div>
+                    </div>
+                `).join('');
+            }
+        } catch (e) {}
+
+        try {
+            const xizmatlar = await (await fetch(`${API}/xizmatlar-toliq`)).json();
+            if (xizmatlar.length > 0) {
+                document.getElementById('m_xizmat').innerHTML = xizmatlar.map(x => `<option value="${x.id}" data-tarif="${x.tarif}">${x.id}. ${x.nomi} — ${x.tarif.toLocaleString()} UZS</option>`).join('');
+                const track = document.querySelector('.marquee-track');
+                if (track) {
+                    const cardsHtml = xizmatlar.map(x => `
+                        <div class="slide-card" style="background-image:url('${x.rasm}');" onclick="tanlaXizmat(${x.id})">
+                            <h4>${x.nomi}</h4>
+                            <span>${x.tarif.toLocaleString()} UZS</span>
+                        </div>
+                    `).join('');
+                    track.innerHTML = cardsHtml + cardsHtml;
+                }
+            }
+        } catch (e) {}
+
+        const vaqtInp = document.getElementById('m_vaqt');
+        if (vaqtInp) vaqtInp.value = new Date(Date.now() + 86400000 * 2).toISOString().slice(0, 16);
+        hisobla();
+        yuklaNatijalar();
+        yuklaMijozBuyurtmalari();
+    }
+
+    async function buyurtmaBerish() {
+        const ism = document.getElementById('m_ism')?.value.trim() || "Mijoz";
+        const fam = document.getElementById('m_familiya')?.value.trim() || "";
+        const toliqIsm = fam ? `${ism} ${fam}` : ism;
+        const manzilMatn = document.getElementById('m_manzil')?.value.trim() || "Toshkent";
+        const gpsHavola = document.getElementById('m_gps')?.value || "";
+        const toliqManzil = gpsHavola ? `${manzilMatn} | 🗺️ ${gpsHavola}` : manzilMatn;
+
+        const data = {
+            mijoz_ismi: toliqIsm,
+            mijoz_telefon: document.getElementById('m_tel').value,
+            kliner_id: Number(document.getElementById('m_kliner').value),
+            xizmat_id: Number(document.getElementById('m_xizmat').value),
+            maydon: Number(document.getElementById('m_maydon').value),
+            sana_vaqt: document.getElementById('m_vaqt').value + ":00",
+            manzil: toliqManzil
+        };
+        try {
+            const res = await fetch(`${API}/buyurtmalar`, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data) });
+            const javob = await res.json();
+            alert(res.ok ? "✅ " + javob.xabar : "⚠️ " + javob.detail);
+            yuklaMijozBuyurtmalari();
+        } catch (e) {
+            alert("🔴 Server o'chiq! Terminalda: python -m uvicorn main:app --reload ni yoqing.");
+        }
+    }
+
+    async function yuklaMijozBuyurtmalari() {
+        try {
+            const list = await (await fetch(`${API}/buyurtmalar`)).json();
+            document.getElementById('mijoz_buyurtmalar').innerHTML = list.map(b => `
+                <tr>
+                    <td>#${b.id}</td>
+                    <td>${b.manzil}<br><small style="color:var(--accent)">${b.sana_vaqt.replace('T', ' ')}</small></td>
+                    <td><b>${b.narx.toLocaleString()} UZS</b></td>
+                    <td>${b.holat}</td>
+                    <td>${b.holat === 'Biriktirildi' ? `<button onclick="bekorQil(${b.id})" style="background:#7f1d1d; color:white; border:none; padding:4px 8px; border-radius:4px; cursor:pointer;">Bekor</button>` : ''}</td>
+                </tr>
+            `).join('');
+        } catch (e) {}
+    }
+
+    async function bekorQil(id) {
+        const res = await fetch(`${API}/buyurtmalar/${id}`, { method: 'DELETE' });
+        alert((await res.json()).xabar);
+        yuklaMijozBuyurtmalari();
+    }
+
+    async function kodSorash() {
+        const tel = document.getElementById('auth_tel').value.trim();
+        if (tel.length < 13) return alert("⚠️ Raqamni to'liq kiriting");
+        const res = await fetch(`${API}/auth/sms-yuborish`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ telefon: tel })
+        });
+        if (res.ok) {
+            document.getElementById('test_kod_box').style.display = 'block';
+            document.getElementById('test_kod_box').innerText = "📲 Tasdiqlash kodi Telegramga yuborildi!";
+            document.getElementById('tasdiq_qism').style.display = 'block';
+        }
+    }
+
+    async function kodTasdiqlash() {
+        const tel = document.getElementById('auth_tel').value.trim();
+        const kod = document.getElementById('auth_kod').value.trim();
+        const ism = document.getElementById('auth_ism').value.trim() || "Mijoz";
+        const res = await fetch(`${API}/auth/sms-kirish`, {
+            method: 'POST',
+            headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ telefon: tel, kod: kod, ism: ism })
+        });
+        const data = await res.json();
+        if (!res.ok) return alert("⚠️ " + data.detail);
+        document.getElementById('user_profile_btn').innerText = `👤 ${data.user.ism}`;
+        document.getElementById('m_ism').value = data.user.ism;
+        document.getElementById('m_tel').value = tel;
+        document.getElementById('authModal').style.display = 'none';
+        alert("✅ " + data.xabar);
+    }
+
+    boshlash();
+</script>
+</body>
+</html>
