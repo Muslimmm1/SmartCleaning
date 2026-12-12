@@ -5,6 +5,50 @@ from pydantic import BaseModel
 from datetime import datetime, timedelta
 from typing import Optional
 import sqlite3
+import os
+import psycopg2
+
+DATABASE_URL = os.environ.get("DATABASE_URL")
+
+class CloudCursor:
+    def __init__(self, cur, is_pg):
+        self.cur = cur
+        self.is_pg = is_pg
+
+    def execute(self, sql, params=None):
+        if self.is_pg:
+            sql = sql.replace("?", "%s")
+            sql = sql.replace("INTEGER PRIMARY KEY AUTOINCREMENT", "SERIAL PRIMARY KEY")
+            sql = sql.replace("INSERT OR IGNORE INTO sayt_sozlamalari VALUES (%s, %s)",
+                              "INSERT INTO sayt_sozlamalari (kalit, qiymat) VALUES (%s, %s) ON CONFLICT (kalit) DO NOTHING")
+            sql = sql.replace("INSERT OR REPLACE INTO sayt_sozlamalari (kalit, qiymat) VALUES (%s, %s)",
+                              "INSERT INTO sayt_sozlamalari (kalit, qiymat) VALUES (%s, %s) ON CONFLICT (kalit) DO UPDATE SET qiymat = EXCLUDED.qiymat")
+        if params is not None:
+            return self.cur.execute(sql, params)
+        return self.cur.execute(sql)
+
+    def fetchone(self):
+        return self.cur.fetchone()
+
+    def fetchall(self):
+        return self.cur.fetchall()
+
+class CloudConn:
+    def __init__(self):
+        self.is_pg = bool(DATABASE_URL)
+        if self.is_pg:
+            self.conn = psycopg2.connect(DATABASE_URL)
+        else:
+            self.conn = sqlite3.connect("smartcleaning.db")
+
+    def cursor(self):
+        return CloudCursor(self.conn.cursor(), self.is_pg)
+
+    def commit(self):
+        self.conn.commit()
+
+    def close(self):
+        self.conn.close()
 import random
 import urllib.request
 import urllib.parse
@@ -33,7 +77,7 @@ app.add_middleware(
 )
 DB_NAME = "smartcleaning.db"
 def init_db():
-    conn = sqlite3.connect(DB_NAME)
+    conn = CloudConn()
     c = conn.cursor()
     c.execute('''CREATE TABLE IF NOT EXISTS foydalanuvchilar (id INTEGER PRIMARY KEY AUTOINCREMENT, ism TEXT, telefon TEXT UNIQUE, rol TEXT, login TEXT, parol TEXT)''')
     c.execute('''CREATE TABLE IF NOT EXISTS sms_kodlar (telefon TEXT PRIMARY KEY, kod TEXT, yaratilgan_vaqt TEXT)''')
@@ -322,7 +366,13 @@ def init_cms():
         'img3': "3.jpg", 's3_t': "Mebelni chuqur tozalash", 's3_p': "60 000 UZS / dona",
         'img4': "4.jpg", 's4_t': "Jamoaviy kompleks klining", 's4_p': "20 000 UZS / m²",
         'ba_after': "5.jpg", 'ba_before': "7.jpg",
-        'telefon': "+998901234567"
+        'telefon': "+998901234567",
+        'tarif_oddiy_mult': "1.0",
+        'tarif_oddiy_desc': "Barcha yuvish vositalari, latta-putta va changyutkich mijoz tomonidan taqdim etiladi.",
+        'tarif_standart_mult': "1.2",
+        'tarif_standart_desc': "Asosiy kimyoviy yuvish vositalari va maxsus salfetkalar kompaniya tomonidan olib boriladi (changyutkich mijozdan).",
+        'tarif_vip_mult': "1.5",
+        'tarif_vip_desc': "100% barcha professional uskunalar (Karcher changyutkich, bug' tozalagich) va eco-vositalar kompaniya hisobidan olib boriladi."
     }
     for k, v in standart.items():
         c.execute("INSERT OR IGNORE INTO sayt_sozlamalari VALUES (?, ?)", (k, v))
@@ -355,19 +405,14 @@ import base64
 @app.post("/admin/rasm-yuklash")
 def upload_image(data: dict):
     kalit = data.get("kalit", "hero_img")
-    nomi = data.get("nomi", "rasm.jpg")
     rasm_b64 = data.get("rasm_b64", "")
-    if "," in rasm_b64:
-        rasm_b64 = rasm_b64.split(",")[1]
-    fayl_nomi = f"custom_{kalit}_{nomi}"
-    with open(fayl_nomi, "wb") as f:
-        f.write(base64.b64decode(rasm_b64))
-    conn = sqlite3.connect(DB_NAME)
+    conn = CloudConn()
     c = conn.cursor()
-    c.execute("INSERT OR REPLACE INTO sayt_sozlamalari (kalit, qiymat) VALUES (?, ?)", (kalit, fayl_nomi))
+    c.execute("INSERT OR REPLACE INTO sayt_sozlamalari (kalit, qiymat) VALUES (?, ?)", (kalit, rasm_b64))
     conn.commit()
     conn.close()
-    return {"fayl": fayl_nomi, "xabar": "Yangi rasm kompyuterdan yuklandi va saytga o'rnatildi!"}
+    return {"fayl": rasm_b64, "xabar": "Yangi rasm bulutli bazaga abadiy saqlandi!"}
+
 class YangiXodimIn(BaseModel):
     ism: str
     telefon: str
@@ -402,10 +447,11 @@ def list_xodimlar():
         c.execute("ALTER TABLE foydalanuvchilar ADD COLUMN lavozim TEXT DEFAULT 'Xodim'")
     except Exception:
         pass
-    c.execute("SELECT id, ism, telefon, rol, COALESCE(lavozim, rol), login FROM foydalanuvchilar WHERE rol != 'Mijoz'")
-    res = [{"id": r[0], "ism": r[1], "telefon": r[2], "rol": r[3], "lavozim": r[4], "login": r[5]} for r in c.fetchall()]
+    c.execute("SELECT id, ism, telefon, rol, COALESCE(lavozim, rol), login, parol FROM foydalanuvchilar WHERE rol != 'Mijoz'")
+    res = [{"id": r[0], "ism": r[1], "telefon": r[2], "rol": r[3], "lavozim": r[4], "login": r[5], "parol": r[6]} for r in c.fetchall()]
     conn.close()
     return res
+
 # --- YANGILIKLAR VA AKSIYALAR (NEWS CMS) ---
 def init_news():
     conn = sqlite3.connect(DB_NAME)
