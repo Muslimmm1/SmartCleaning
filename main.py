@@ -79,45 +79,54 @@ DB_NAME = "smartcleaning.db"
 def init_db():
     conn = CloudConn()
     c = conn.cursor()
-    c.execute('''CREATE TABLE IF NOT EXISTS foydalanuvchilar (id INTEGER PRIMARY KEY AUTOINCREMENT, ism TEXT, telefon TEXT UNIQUE, rol TEXT, login TEXT, parol TEXT)''')
-    c.execute('''CREATE TABLE IF NOT EXISTS sms_kodlar (telefon TEXT PRIMARY KEY, kod TEXT, yaratilgan_vaqt TEXT)''')
-    c.execute('''CREATE TABLE IF NOT EXISTS klinerlar (id INTEGER PRIMARY KEY AUTOINCREMENT, ism TEXT, telefon TEXT, reyting REAL DEFAULT 5.0, baholar_soni INTEGER DEFAULT 0, tatil INTEGER DEFAULT 0)''')
-    c.execute('''CREATE TABLE IF NOT EXISTS xizmatlar (id INTEGER PRIMARY KEY AUTOINCREMENT, nomi TEXT, tarif REAL)''')
-    c.execute('''CREATE TABLE IF NOT EXISTS buyurtmalar (id INTEGER PRIMARY KEY AUTOINCREMENT, mijoz_ismi TEXT, mijoz_telefon TEXT, kliner_id INTEGER, xizmat_id INTEGER, maydon REAL, sana_vaqt TEXT, manzil TEXT, narx REAL, holat TEXT, baho INTEGER DEFAULT 0)''')
-    c.execute('''CREATE TABLE IF NOT EXISTS audit_log (id INTEGER PRIMARY KEY AUTOINCREMENT, vaqt TEXT, kim TEXT, harakat TEXT)''')
+    pk = "SERIAL PRIMARY KEY" if conn.is_pg else "INTEGER PRIMARY KEY AUTOINCREMENT"
 
-    c.execute("DELETE FROM foydalanuvchilar WHERE rol IN ('Admin', 'Menejer', 'Operator') OR telefon IN ('+998958557886', '+998946620353', '+998954947887', '+998900000001', '+998900000002', '+998900000003')")
-    c.executemany("INSERT OR REPLACE INTO foydalanuvchilar (ism, telefon, rol, login, parol) VALUES (?, ?, ?, ?, ?)", [
-        ("Bosh Admin", "+998958557886", "Admin", "Muslimmm", "Muslimmm1"),
-        ("Menejer Sardor", "+998946620353", "Menejer", "menejer", "menejir1"),
-        ("Operator Madina", "+998954947887", "Operator", "operator", "operator")
-    ])
+    c.execute(f'''CREATE TABLE IF NOT EXISTS foydalanuvchilar (
+        id {pk}, ism TEXT, telefon TEXT UNIQUE, rol TEXT, lavozim TEXT, login TEXT UNIQUE, parol TEXT
+    )''')
+    c.execute(f'''CREATE TABLE IF NOT EXISTS klinerlar (
+        id {pk}, ism TEXT, reyting REAL, tajriba TEXT
+    )''')
+    c.execute(f'''CREATE TABLE IF NOT EXISTS xizmatlar (
+        id {pk}, nomi TEXT, tarif REAL, rasm TEXT DEFAULT '1.jpg'
+    )''')
+    c.execute(f'''CREATE TABLE IF NOT EXISTS buyurtmalar (
+        id {pk}, mijoz_ismi TEXT, mijoz_telefon TEXT, kliner_id INTEGER, xizmat_id INTEGER,
+        maydon REAL, sana_vaqt TEXT, manzil TEXT, narx REAL, holat TEXT
+    )''')
+
+    c.execute("SELECT COUNT(*) FROM foydalanuvchilar")
+    if c.fetchone()[0] == 0:
+        c.execute("INSERT INTO foydalanuvchilar (ism, telefon, rol, lavozim, login, parol) VALUES (?, ?, ?, ?, ?, ?)",
+                  ("Bosh Admin", "+998901234567", "Admin", "Direktor", "Muslimmm", "Muslimmm1"))
+        c.execute("INSERT INTO foydalanuvchilar (ism, telefon, rol, lavozim, login, parol) VALUES (?, ?, ?, ?, ?, ?)",
+                  ("Sardor Menejer", "+998901112233", "Menejer", "Katta menejer", "menejer", "12345"))
+        c.execute("INSERT INTO foydalanuvchilar (ism, telefon, rol, lavozim, login, parol) VALUES (?, ?, ?, ?, ?, ?)",
+                  ("Dilshod Operator", "+998904445566", "Operator", "Operator", "operator", "12345"))
 
     c.execute("SELECT COUNT(*) FROM klinerlar")
     if c.fetchone()[0] == 0:
-        c.executemany("INSERT INTO klinerlar (ism, telefon, reyting, baholar_soni) VALUES (?, ?, ?, ?)", [
-            ("Malika Karimova", "+998901112233", 4.9, 15),
-            ("Aziza Rustamova", "+998902223344", 4.8, 12),
-            ("Dilnoza Sobirova", "+998903334455", 4.7, 9)
-        ])
+        c.execute("INSERT INTO klinerlar (ism, reyting, tajriba) VALUES (?, ?, ?)", ("Malika Karimova", 4.9, "5 yil"))
+        c.execute("INSERT INTO klinerlar (ism, reyting, tajriba) VALUES (?, ?, ?)", ("Aziza Rustamova", 4.8, "3 yil"))
+        c.execute("INSERT INTO klinerlar (ism, reyting, tajriba) VALUES (?, ?, ?)", ("Dilnoza Sobirova", 4.7, "4 yil"))
 
     c.execute("SELECT COUNT(*) FROM xizmatlar")
-    if c.fetchone()[0] < 8:
-        c.execute("DELETE FROM xizmatlar")
-        c.executemany("INSERT INTO xizmatlar (id, nomi, tarif) VALUES (?, ?, ?)", [
-            (1, "Ofis binolarini tozalash (m²)"),
-            (2, "Fasad va quyosh panellari yuvish (m²)"),
-            (3, "Mebelni chuqur changsizlantirish (dona)"),
-            (4, "Jamoaviy kompleks klining (m²)"),
-            (5, "Oshxona va xonadon kliningi (m²)"),
-            (6, "Yumshoq mebel kimyoviy yuvish (dona)"),
-            (7, "Ta'mirdan keyingi chuqur tozalash (m²)"),
-            (8, "Parda va jalyuzi yuvish (dona)")
-        ])
+    if c.fetchone()[0] == 0:
+        bosh_xizmatlar = [
+            ("Ofis binolarini tozalash", 15000, "1.jpg"),
+            ("Fasad va quyosh panellari", 25000, "2.jpg"),
+            ("Mebelni chuqur tozalash", 60000, "3.jpg"),
+            ("Jamoaviy kompleks klining", 20000, "4.jpg"),
+            ("Oshxona va xonadon kliningi", 18000, "5.jpg"),
+            ("Yumshoq mebel kimyoviy yuvish", 80000, "6.jpg"),
+            ("Ta'mirdan keyingi tozalash", 28000, "7.jpg"),
+            ("Parda va jalyuzi yuvish", 50000, "8.jpg")
+        ]
+        for nom, tar, rsm in bosh_xizmatlar:
+            c.execute("INSERT INTO xizmatlar (nomi, tarif, rasm) VALUES (?, ?, ?)", (nom, tar, rsm))
 
     conn.commit()
     conn.close()
-
 init_db()
 class SmsSorash(BaseModel):
     telefon: str
