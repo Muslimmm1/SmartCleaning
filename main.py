@@ -17,8 +17,7 @@ from pydantic import BaseModel
 
 TELEGRAM_TOKEN = "8648996215:AAH8V3pUep4dW0kY-Z0z08z_C1c70B1xK7I"
 TELEGRAM_CHAT_ID = "7270981144"
-DATABASE_URL = os.environ.get("DATABASE_URL")
-
+DATABASE_URL = os.environ.get("DATABASE_URL", "").strip()
 def telegramga_yuborish(matn: str):
     try:
         url = f"https://telegram.org{TELEGRAM_TOKEN}/sendMessage"
