@@ -175,25 +175,12 @@
                 </div>
             </div>
 
-            <h2 style="font-size:22px; margin:40px 0 15px;">«Oldin va Keyin» (Before / After) rasmlarini boshqarish</h2>
-            <div style="display:grid; grid-template-columns:1fr 1fr; gap:20px;">
-                <div class="edit-card" id="card_ba_before" style="background-image:url('7.jpg'); height:220px;">
-                    <button type="button" class="img-upload-btn" onclick="rasmTanlash('ba_before')">📷 «OLDIN» rasmini almashtirish</button>
-                    <div class="edit-card-info"><h4>OLDIN (Tozalashdan avval)</h4></div>
-                </div>
-                <div class="edit-card" id="card_ba_after" style="background-image:url('5.jpg'); height:220px;">
-                    <button type="button" class="img-upload-btn" onclick="rasmTanlash('ba_after')">📷 «KEYIN» rasmini almashtirish</button>
-                    <div class="edit-card-info"><h4>KEYIN (Tozalashdan so'ng)</h4></div>
-                </div>
-            </div>
-        </div>
-    </div>
 
     <div class="container">
         <div class="panel-card">
             <h3>📋 Mijozlar buyurtmalari boshqaruvi</h3>
             <table>
-                <thead><tr><th>ID</th><th>Mijoz</th><th>Manzil / GPS</th><th>Summa</th><th>Holat</th><th>Amallar</th></tr></thead>
+                <thead><tr><th>F.I.SH</th><th>Lavozim / Rol</th><th>Login</th><th>Parol</th><th>Telefon</th></tr></thead>
                 <tbody id="all_orders"></tbody>
             </table>
         </div>
@@ -201,7 +188,42 @@
         <div id="adminOnlyPanels" style="display:none;">
             <div class="panel-card">
                 <h3>🧹 Kalkulyator xizmatlari va Tariflarni tahrirlash</h3>
+                            <!-- 3 TA TARIF (ODDIY / STANDART / VIP) — XUDDI SAYTNING O'ZIDEK -->
+            <div class="panel-card">
+                <h3>💎 Buyurtma tariflari (Oddiy / Standart / VIP) — Jonli tahrirlash</h3>
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:18px; margin-bottom:16px;">
+                    <!-- ODDIY -->
+                    <div style="background:#0b1220; border:1px solid #334155; border-radius:18px; padding:20px;">
+                        <span style="background:rgba(148,163,184,0.15); color:#cbd5e1; padding:4px 10px; border-radius:99px; font-size:11px; font-weight:700;">BAZAVIY TARIF</span>
+                        <h4 style="font-size:20px; margin:10px 0;">ODDIY</h4>
+                        <label style="font-size:11px; color:var(--muted);">Narx ko'paytmasi (1.0 = oddiy narx):</label>
+                        <input type="text" id="adm_odd_m" value="1.0">
+                        <label style="font-size:11px; color:var(--muted);">Afzalliklar va shartlar matni:</label>
+                        <textarea id="adm_odd_d" rows="3" style="width:100%; background:#1e293b; border:1px solid #334155; color:white; border-radius:10px; padding:10px; font-size:13px;"></textarea>
+                    </div>
 
+                    <!-- STANDART -->
+                    <div style="background:#0b1220; border:1px solid #38bdf8; border-radius:18px; padding:20px;">
+                        <span style="background:rgba(56,189,248,0.15); color:#38bdf8; padding:4px 10px; border-radius:99px; font-size:11px; font-weight:700;">OMMABOP (+20%)</span>
+                        <h4 style="font-size:20px; color:#38bdf8; margin:10px 0;">STANDART</h4>
+                        <label style="font-size:11px; color:var(--muted);">Narx ko'paytmasi (1.2 = +20%):</label>
+                        <input type="text" id="adm_std_m" value="1.2">
+                        <label style="font-size:11px; color:var(--muted);">Afzalliklar va shartlar matni:</label>
+                        <textarea id="adm_std_d" rows="3" style="width:100%; background:#1e293b; border:1px solid #334155; color:white; border-radius:10px; padding:10px; font-size:13px;"></textarea>
+                    </div>
+
+                    <!-- VIP -->
+                    <div style="background:#0b1220; border:2px solid #facc15; border-radius:18px; padding:20px;">
+                        <span style="background:rgba(250,204,21,0.18); color:#facc15; padding:4px 10px; border-radius:99px; font-size:11px; font-weight:800;">👑 TO'LIQ KOMPLEKT (+50%)</span>
+                        <h4 style="font-size:20px; color:#facc15; margin:10px 0;">👑 VIP</h4>
+                        <label style="font-size:11px; color:var(--muted);">Narx ko'paytmasi (1.5 = +50%):</label>
+                        <input type="text" id="adm_vip_m" value="1.5">
+                        <label style="font-size:11px; color:var(--muted);">Afzalliklar va shartlar matni:</label>
+                        <textarea id="adm_vip_d" rows="3" style="width:100%; background:#1e293b; border:1px solid #334155; color:white; border-radius:10px; padding:10px; font-size:13px;"></textarea>
+                    </div>
+                </div>
+                <button type="button" class="btn-main" onclick="tarifPaketSaqla()">Barcha 3 ta tarif shartlarini saytga saqlash ✓</button>
+            </div>
                 <!-- YANGI XIZMAT QO'SHISH QATORI -->
                 <div style="display:grid; grid-template-columns:2fr 1fr 1.2fr auto; gap:10px; margin-bottom:18px; align-items:center;">
                     <input type="text" id="new_srv_nom" placeholder="Yangi xizmat nomi (masalan: Gilam yuvish m²)" style="margin:0;">
@@ -330,30 +352,33 @@
         yuklaNatijalarAdmin();
     }
 
-    const API = "";
+    const API = window.location.protocol === 'file:' ? 'http://127.0.0.1:8000' : '';
         let joriyRol = "";
         let joriyRasmKalit = "";
     
         async function xodimKirish() {
-            const login = document.getElementById('x_login').value.trim();
-            const parol = document.getElementById('x_parol').value.trim();
-            try {
-                const res = await fetch(`${API}/auth/xodim-kirish`, {
-                    method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ login, parol })
-                });
-                const data = await res.json();
-                if (!res.ok) return alert("⚠️ " + data.detail);
-    
-                joriyRol = data.user.rol;
-                document.getElementById('xodim_info').innerText = `${data.user.ism} (${joriyRol})`;
-                document.getElementById('loginScreen').style.display = 'none';
-                document.getElementById('adminDashboard').style.display = 'block';
-                await yuklaHammasi();
-            } catch (e) {
-                alert("🔴 Server o'chiq! Terminalda: python -m uvicorn main:app --reload ni yoqing.");
-            }
-        }
-    
+     const login = document.getElementById('x_login').value.trim();
+     const parol = document.getElementById('x_parol').value.trim();
+     try {
+         const res = await fetch(`${API}/auth/xodim-kirish`, {
+             method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ login, parol })
+         });
+         const data = await res.json();
+         if (!res.ok) return alert("⚠️ " + data.detail);
+
+         if (data.user.rol !== "Admin") {
+             return alert("⛔ Kirish taqiqlangan! Admin paneliga faqat 'Bosh Admin' roli berilgan xodimlar kira oladi.");
+         }
+
+         joriyRol = data.user.rol;
+         document.getElementById('xodim_info').innerText = `${data.user.ism} (${joriyRol})`;
+         document.getElementById('loginScreen').style.display = 'none';
+         document.getElementById('adminDashboard').style.display = 'block';
+         await yuklaHammasi();
+     } catch (e) {
+         alert("🔴 Server o'chiq! Terminalda: python -m uvicorn main:app --reload ni yoqing.");
+     }
+ }
         async function matnTahrir(kalit, spanId) {
             const el = document.getElementById(spanId);
             const yangiMatn = prompt("Yangi matnni kiriting:", el.innerText);
@@ -465,6 +490,12 @@
     
                 try {
                     const s = await (await fetch(`${API}/sozlamalar`)).json();
+                    if (s.tarif_oddiy_mult && document.getElementById('adm_odd_m')) document.getElementById('adm_odd_m').value = s.tarif_oddiy_mult;
+                if (s.tarif_oddiy_desc && document.getElementById('adm_odd_d')) document.getElementById('adm_odd_d').value = s.tarif_oddiy_desc;
+                if (s.tarif_standart_mult && document.getElementById('adm_std_m')) document.getElementById('adm_std_m').value = s.tarif_standart_mult;
+                if (s.tarif_standart_desc && document.getElementById('adm_std_d')) document.getElementById('adm_std_d').value = s.tarif_standart_desc;
+                if (s.tarif_vip_mult && document.getElementById('adm_vip_m')) document.getElementById('adm_vip_m').value = s.tarif_vip_mult;
+                if (s.tarif_vip_desc && document.getElementById('adm_vip_d')) document.getElementById('adm_vip_d').value = s.tarif_vip_desc;
                     if (s.hero_loc) document.getElementById('ed_hero_loc').innerText = s.hero_loc;
                     if (s.hero_title) document.getElementById('ed_hero_title').innerText = s.hero_title;
                     if (s.hero_sub) document.getElementById('ed_hero_sub').innerText = s.hero_sub;
@@ -503,13 +534,20 @@
                 `).join('');
             } catch (e) {}
     
-                try {
-                    const xodimlar = await (await fetch(`${API}/admin/xodimlar`)).json();
-                    document.getElementById('all_staff').innerHTML = xodimlar.map(x => `
-                        <tr><td><b>${x.ism}</b></td><td>${x.lavozim || x.rol} (${x.rol})</td><td><code>${x.login}</code></td><td>${x.telefon}</td></tr>
-                    `).join('');
-                } catch (e) {}
-    
+            try {
+             const xodimlar = await (await fetch(`${API}/admin/xodimlar`)).json();
+             if (document.getElementById('all_staff')) {
+                 document.getElementById('all_staff').innerHTML = xodimlar.map(x => `
+                     <tr>
+                         <td><b>${x.ism}</b></td>
+                         <td>${x.lavozim || x.rol} <span class="badge">${x.rol}</span></td>
+                         <td><code>${x.login}</code></td>
+                         <td><code style="color:#facc15;">${x.parol}</code></td>
+                         <td>${x.telefon}</td>
+                     </tr>
+                 `).join('');
+             }
+         } catch (e) {}    
                 try { await yuklaYangiliklarAdmin(); } catch (e) {}
             } else {
                 document.getElementById('visualEditorSection').style.display = 'none';
@@ -599,8 +637,33 @@
     async function ochirXizmat(id) {
         await fetch(`${API}/admin/xizmat/${id}`, { method: 'DELETE' });
         yuklaHammasi();
+        async function tarifPaketSaqla() {
+        const data = {
+            tarif_oddiy_mult: document.getElementById('adm_odd_m').value.trim() || "1.0",
+            tarif_oddiy_desc: document.getElementById('adm_odd_d').value.trim(),
+            tarif_standart_mult: document.getElementById('adm_std_m').value.trim() || "1.2",
+            tarif_standart_desc: document.getElementById('adm_std_d').value.trim(),
+            tarif_vip_mult: document.getElementById('adm_vip_m').value.trim() || "1.5",
+            tarif_vip_desc: document.getElementById('adm_vip_d').value.trim()
+        };
+        await fetch(`${API}/admin/bitta-sozlama`, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data) });
+        alert("✅ Oddiy, Standart va VIP tarif shartlari saqlandi!");
     }
-    
+
+    }
+    async function tarifPaketSaqla() {
+        const data = {
+            tarif_oddiy_mult: document.getElementById('adm_odd_m').value.trim() || "1.0",
+            tarif_oddiy_desc: document.getElementById('adm_odd_d').value.trim(),
+            tarif_standart_mult: document.getElementById('adm_std_m').value.trim() || "1.2",
+            tarif_standart_desc: document.getElementById('adm_std_d').value.trim(),
+            tarif_vip_mult: document.getElementById('adm_vip_m').value.trim() || "1.5",
+            tarif_vip_desc: document.getElementById('adm_vip_d').value.trim()
+        };
+        await fetch(`${API}/admin/bitta-sozlama`, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data) });
+        alert("✅ Oddiy, Standart va VIP tarif shartlari saqlandi!");
+    }
+
 </script>
 </body>
 </html>
