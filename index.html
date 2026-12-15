@@ -227,6 +227,67 @@
         </div>
     </div>
 </section>
+<!-- O'NG TOMON: MENING BUYURTMALARIM -->
+<div>
+    <h3 style="color:var(--accent); font-size:20px; margin-bottom:15px;">Mening buyurtmalarim</h3>
+    <table>
+        <thead><tr><th>ID</th><th>Tarif va Manzil</th><th>Narx</th><th>Holat</th><th></th></tr></thead>
+        <tbody id="mijoz_buyurtmalar"></tbody>
+    </table>
+</div>
+</div>
+</section>
+
+<!-- 5. MIJOZLAR SHARHLARI VA REYTING -->
+<section style="max-width:1240px; margin:60px auto; padding:0 24px;">
+<div style="text-align:center; margin-bottom:28px;">
+<h2 style="font-size:32px; font-weight:800;">Mijozlarimiz fikri va Reyting</h2>
+<p style="color:#94a3b8; font-size:14px; margin-top:6px;">Xizmatimizdan foydalangan mijozlarning real baholari</p>
+</div>
+
+<div id="reviews_grid" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(300px, 1fr)); gap:20px; margin-bottom:28px;"></div>
+
+<div style="background:#101827; border:1px solid #1e293b; border-radius:20px; padding:24px; max-width:650px; margin:0 auto;">
+<h4 style="color:var(--accent); margin-bottom:12px;">✍️ O'z fikringizni qoldiring</h4>
+<div style="display:grid; grid-template-columns:2fr 1fr; gap:10px;">
+    <input type="text" id="rev_ism" placeholder="Ismingiz">
+    <select id="rev_yulduz">
+        <option value="5">⭐⭐⭐⭐⭐ (5 - A'lo)</option>
+        <option value="4">⭐⭐⭐⭐ (4 - Yaxshi)</option>
+        <option value="3">⭐⭐⭐ (3 - O'rtacha)</option>
+    </select>
+</div>
+<input type="text" id="rev_matn" placeholder="Xizmat sifati haqida qisqacha izoh yozing...">
+<button type="button" class="btn-submit" onclick="sharhYuborish()">SHARHNI JOYLASH →</button>
+</div>
+</section>
+
+<!-- 6. KO'P BERILADIGAN SAVOLLAR (FAQ) -->
+<section style="max-width:960px; margin:60px auto; padding:0 24px;">
+<div style="text-align:center; margin-bottom:28px;">
+<h2 style="font-size:32px; font-weight:800;">Ko'p beriladigan savollar (FAQ)</h2>
+<p style="color:#94a3b8; font-size:14px; margin-top:6px;">Mijozlarimizni eng ko'p qiziqtiradigan savollarga javoblar</p>
+</div>
+
+<div style="display:flex; flex-direction:column; gap:12px;">
+<details style="background:#101827; border:1px solid #1e293b; border-radius:14px; padding:18px; cursor:pointer;">
+    <summary style="font-weight:700; font-size:15px; color:#fff;">1. Ishlatiladigan kimyoviy vositalar bolalar va uy hayvonlari uchun xavfsizmi?</summary>
+    <p style="color:#94a3b8; font-size:14px; margin-top:10px; line-height:1.6;">Ha, 100% xavfsiz. Biz faqat sertifikatlangan, allergiya chaqirmaydigan (hypoallergenic) professional eco-vositalardan foydalanamiz.</p>
+</details>
+<details style="background:#101827; border:1px solid #1e293b; border-radius:14px; padding:18px; cursor:pointer;">
+    <summary style="font-weight:700; font-size:15px; color:#fff;">2. Tozalash vaqtida uyda bo'lishim shartmi?</summary>
+    <p style="color:#94a3b8; font-size:14px; margin-top:10px; line-height:1.6;">Shart emas. Klinerlarimiz kelganda uyni topshirib ketishingiz va ish tugashiga 30 daqiqa qolganda qabul qilib olishingiz mumkin. Barcha xodimlarimiz tekshirilgan.</p>
+</details>
+<details style="background:#101827; border:1px solid #1e293b; border-radius:14px; padding:18px; cursor:pointer;">
+    <summary style="font-weight:700; font-size:15px; color:#fff;">3. Oddiy, Standart va VIP tariflarning farqi nimada?</summary>
+    <p style="color:#94a3b8; font-size:14px; margin-top:10px; line-height:1.6;">Oddiy tarifda jihozlar mijozdan bo'ladi, Standart tarifda yuvish vositalarini biz olib boramiz, VIP tarifda esa Karcher changyutkich, bug' tozalagich va barcha vositalarni 100% o'zimiz olib boramiz.</p>
+</details>
+<details style="background:#101827; border:1px solid #1e293b; border-radius:14px; padding:18px; cursor:pointer;">
+    <summary style="font-weight:700; font-size:15px; color:#fff;">4. To'lovni qanday usullarda amalga oshirish mumkin?</summary>
+    <p style="color:#94a3b8; font-size:14px; margin-top:10px; line-height:1.6;">Ish to'liq bitib, sifatini tekshirib qabul qilganingizdan so'ng naqd pul, Click, Payme yoki karta orqali o'tkazma yo'li bilan to'lashingiz mumkin.</p>
+</details>
+</div>
+</section>
 <script>
     const API = window.location.protocol === 'file:' ? 'http://127.0.0.1:8000' : '';
     let tanlanganPaket = "oddiy";
@@ -538,7 +599,38 @@
         document.getElementById('authModal').style.display = 'none';
         alert("✅ " + data.xabar);
     }
+    async function yuklaSharhlar() {
+        const grid = document.getElementById('reviews_grid');
+        if (!grid) return;
+        try {
+            const list = await (await fetch(`${API}/sharhlar`)).json();
+            grid.innerHTML = list.map(s => `
+                <div style="background:#101827; border:1px solid #1e293b; border-radius:18px; padding:22px;">
+                    <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+                        <b>${s.ism}</b>
+                        <span style="color:#facc15;">${'⭐'.repeat(s.yulduz)}</span>
+                    </div>
+                    <p style="color:#cbd5e1; font-size:14px; line-height:1.5; margin-bottom:10px;">"${s.matn}"</p>
+                    <small style="color:#64748b;">${s.sana}</small>
+                </div>
+            `).join('');
+        } catch (e) {}
+    }
 
+    async function sharhYuborish() {
+        const ism = document.getElementById('rev_ism').value.trim() || "Mijoz";
+        const yulduz = Number(document.getElementById('rev_yulduz').value);
+        const matn = document.getElementById('rev_matn').value.trim();
+        if (!matn) return alert("⚠️ Sharh matnini yozing!");
+        const res = await fetch(`${API}/sharhlar`, {
+            method: 'POST', headers: {'Content-Type': 'application/json'},
+            body: JSON.stringify({ ism, yulduz, matn })
+        });
+        alert("✅ " + (await res.json()).xabar);
+        document.getElementById('rev_matn').value = "";
+        yuklaSharhlar();
+    }
+    yuklaSharhlar();
     boshlash();
 </script>
 </body>

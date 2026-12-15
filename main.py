@@ -427,3 +427,55 @@ def static_files(fayl_nomi: str):
     if os.path.exists(fayl_nomi) and not fayl_nomi.endswith(".py") and not fayl_nomi.endswith(".db"):
         return FileResponse(fayl_nomi)
     raise HTTPException(status_code=404, detail="Topilmadi")
+# --- MIJOZLAR SHARHLARI VA REYTING ---
+def init_sharhlar():
+    conn = CloudConn()
+    c = conn.cursor()
+    pk = "SERIAL PRIMARY KEY" if conn.is_pg else "INTEGER PRIMARY KEY AUTOINCREMENT"
+    c.execute(f'''CREATE TABLE IF NOT EXISTS sharhlar (
+        id {pk}, mijoz_ismi TEXT, yulduz INTEGER, matn TEXT, sana TEXT
+    )''')
+    c.execute("SELECT COUNT(*) FROM sharhlar")
+    if c.fetchone()[0] == 0:
+        c.execute("INSERT INTO sharhlar (mijoz_ismi, yulduz, matn, sana) VALUES (?, ?, ?, ?)",
+                  ("Dilnoza R.", 5, "VIP tarifda buyurtma berdim, Karcher uskunalar bilan kelib 3 xonali uyni 4 soatda yarqiratib berishdi!", "2026-12-10"))
+        c.execute("INSERT INTO sharhlar (mijoz_ismi, yulduz, matn, sana) VALUES (?, ?, ?, ?)",
+                  ("Jasur K.", 5, "Ofisimizni doimiy ravishda SmartCleaning tozalaydi. Xodimlari juda tartibli va mas'uliyatli.", "2026-12-12"))
+    conn.commit()
+    conn.close()
+
+init_sharhlar()
+
+@app.get("/sharhlar")
+def get_sharhlar():
+    conn = CloudConn()
+    c = conn.cursor()
+    c.execute("SELECT id, mijoz_ismi, yulduz, matn, sana FROM sharhlar ORDER BY id DESC")
+    res = [{"id": r[0], "ism": r[1], "yulduz": r[2], "matn": r[3], "sana": r[4]} for r in c.fetchall()]
+    conn.close()
+    return res
+
+@app.post("/sharhlar")
+def add_sharh(data: dict):
+    ism = data.get("ism", "Mijoz").strip()
+    yulduz = int(data.get("yulduz", 5))
+    matn = data.get("matn", "").strip()
+    if not matn:
+        raise HTTPException(status_code=400, detail="Sharh matnini yozing!")
+    conn = CloudConn()
+    c = conn.cursor()
+    c.execute("INSERT INTO sharhlar (mijoz_ismi, yulduz, matn, sana) VALUES (?, ?, ?, ?)",
+              (ism, yulduz, matn, datetime.now().strftime("%Y-%m-%d")))
+    conn.commit()
+    conn.close()
+    telegramga_yuborish(f"⭐ Yangi sharh!\n👤 {ism} ({yulduz}/5)\n💬 {matn}")
+    return {"xabar": "Sharhingiz uchun rahmat! Saytga joylandi."}
+
+@app.delete("/admin/sharh/{id}")
+def del_sharh(id: int):
+    conn = CloudConn()
+    c = conn.cursor()
+    c.execute("DELETE FROM sharhlar WHERE id = ?", (id,))
+    conn.commit()
+    conn.close()
+    return {"xabar": "Sharh o'chirildi!"}

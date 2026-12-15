@@ -188,6 +188,13 @@
         <div id="adminOnlyPanels" style="display:none;">
             <div class="panel-card">
                 <h3>🧹 Kalkulyator xizmatlari va Tariflarni tahrirlash</h3>
+                <div class="panel-card">
+                    <h3>⭐ Mijozlar sharhlarini boshqarish</h3>
+                    <table>
+                        <thead><tr><th>Mijoz</th><th>Baho</th><th>Sharh matni</th><th>O'chirish</th></tr></thead>
+                        <tbody id="all_reviews_admin"></tbody>
+                    </table>
+                </div>    
                             <!-- 3 TA TARIF (ODDIY / STANDART / VIP) — XUDDI SAYTNING O'ZIDEK -->
             <div class="panel-card">
                 <h3>💎 Buyurtma tariflari (Oddiy / Standart / VIP) — Jonli tahrirlash</h3>
@@ -378,6 +385,19 @@
      } catch (e) {
          alert("🔴 Server o'chiq! Terminalda: python -m uvicorn main:app --reload ni yoqing.");
      }
+     try {
+                const revs = await (await fetch(`${API}/sharhlar`)).json();
+                if (document.getElementById('all_reviews_admin')) {
+                    document.getElementById('all_reviews_admin').innerHTML = revs.map(r => `
+                        <tr>
+                            <td><b>${r.ism}</b></td>
+                            <td>${'⭐'.repeat(r.yulduz)}</td>
+                            <td>${r.matn}</td>
+                            <td><button type="button" class="btn-sm btn-del" onclick="ochirSharh(${r.id})">✕</button></td>
+                        </tr>
+                    `).join('');
+                }
+            } catch (e) {}
  }
         async function matnTahrir(kalit, spanId) {
             const el = document.getElementById(spanId);
@@ -662,6 +682,10 @@
         };
         await fetch(`${API}/admin/bitta-sozlama`, { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data) });
         alert("✅ Oddiy, Standart va VIP tarif shartlari saqlandi!");
+    }
+    async function ochirSharh(id) {
+        await fetch(`${API}/admin/sharh/${id}`, { method: 'DELETE' });
+        yuklaHammasi();
     }
 
 </script>
